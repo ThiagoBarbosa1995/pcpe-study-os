@@ -13,8 +13,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<link rel="stylesheet" href="trail.css?v=5.0">
-<script src="icons.js?v=5.0"></script>
+<link rel="stylesheet" href="trail.css?v=5.1">
+<script src="icons.js?v=5.1"></script>
 </head>
 <body>
 
@@ -379,20 +379,21 @@
       <button class="btn-3d btn-3d-white" onclick="document.getElementById('hoursModal').classList.remove('show')" style="padding:5px 10px;">✕</button>
     </div>
     <div style="background:#f8fafc;border:2px solid var(--border-light);border-radius:16px;padding:14px;text-align:center;margin-bottom:14px;">
-      <div style="font-size:0.75rem;font-weight:900;color:var(--text-muted);">ESTUDADO HOJE / META</div>
+      <div style="font-size:0.75rem;font-weight:900;color:var(--text-muted);">ESTUDADO HOJE / META (30 🪙 POR HORA)</div>
       <div style="font-size:1.8rem;font-weight:900;color:var(--green-dark);margin-top:4px;">
         <span id="hoursModalDone">0h00</span> <span style="font-size:1rem;color:var(--text-muted);">/ <span id="hoursModalTarget">6h00</span></span>
       </div>
+      <div style="font-size:0.76rem;font-weight:800;color:#b45309;margin-top:4px;">Saldo atual: 🪙 <span id="hoursModalGold">450</span> Moedas</div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;">
-      <button class="btn-3d btn-3d-red" onclick="adjustMinutes(-60)">-1h</button>
-      <button class="btn-3d btn-3d-red" onclick="adjustMinutes(-30)">-30m</button>
-      <button class="btn-3d btn-3d-green" onclick="adjustMinutes(30)">+30m</button>
-      <button class="btn-3d btn-3d-green" onclick="adjustMinutes(60)">+1h</button>
+      <button class="btn-3d btn-3d-red" style="flex-direction:column;padding:8px 4px;gap:2px;" onclick="adjustMinutes(-60)"><span>-1h</span><small style="font-size:0.65rem;">-30 🪙</small></button>
+      <button class="btn-3d btn-3d-red" style="flex-direction:column;padding:8px 4px;gap:2px;" onclick="adjustMinutes(-30)"><span>-30m</span><small style="font-size:0.65rem;">-15 🪙</small></button>
+      <button class="btn-3d btn-3d-green" style="flex-direction:column;padding:8px 4px;gap:2px;" onclick="adjustMinutes(30)"><span>+30m</span><small style="font-size:0.65rem;">+15 🪙</small></button>
+      <button class="btn-3d btn-3d-green" style="flex-direction:column;padding:8px 4px;gap:2px;" onclick="adjustMinutes(60)"><span>+1h</span><small style="font-size:0.65rem;">+30 🪙</small></button>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn-3d btn-3d-white" style="flex:1;" onclick="editExactHours()">✏️ Digitar Minutos</button>
-      <button class="btn-3d btn-3d-red" style="flex:1;" onclick="zeroTodayHours()">↺ Zerar Hoje</button>
+      <button class="btn-3d btn-3d-red" style="flex:1;" onclick="zeroTodayHours()">↺ Zerar Hoje (Estorna 🪙)</button>
       <button class="btn-3d btn-3d-blue" style="width:100%;" onclick="undoLastAction()">↩️ Desfazer Último Clique</button>
     </div>
   </div>
@@ -491,7 +492,7 @@
       <input type="text" class="input-3d" id="exNote" placeholder="Observação opcional...">
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button class="btn-3d btn-3d-white" onclick="document.getElementById('extraModal').classList.remove('show')">Cancelar</button>
-        <button class="btn-3d btn-3d-green" onclick="saveExtraQuest()">✔ Salvar (+150 🪙)</button>
+        <button class="btn-3d btn-3d-green" onclick="saveExtraQuest()">✔ Salvar Registro</button>
       </div>
     </div>
   </div>
@@ -3705,10 +3706,14 @@ function initAppState() {
     if (!existingIds.has(fc.id)) mergedCards.push(JSON.parse(JSON.stringify(fc)));
   });
 
-  return {
+  const st = {
     updatedAt: base?.updatedAt || new Date().toISOString(),
     xp: base?.xp ?? 450,
     gold: base?.gold ?? 450,
+    goldSpent: Number(base?.goldSpent || 0),
+    extraStudies: Array.isArray(base?.extraStudies) ? base.extraStudies : [],
+    lessonAddedMins: base?.lessonAddedMins || {},
+    stepAddedMins: base?.stepAddedMins || {},
     inventory: base?.inventory || [{ name: "🎮 1h de Game Livre (Boas-Vindas)", date: "Hoje" }],
     phaseOverride: base?.phaseOverride || "AUTO",
     pairings: base?.pairings || JSON.parse(JSON.stringify(DEFAULT_PAIRING)),
@@ -3718,10 +3723,200 @@ function initAppState() {
     lessons,
     flashcards: mergedCards,
     sundays: base?.sundays || {},
-    activityLog: base?.activityLog || [
-      { date: "10/12/2026", text: "⚔️ Constitucional Aulas 00, 01 e 02 concluídas (+450 XP · +450 🪙)" }
-    ]
+    activityLog: cleanLegacySpamLogs(base?.activityLog || [
+      { tag: "init_const", date: "10/12/2026", text: "⚔️ Constitucional Aulas 00, 01 e 02 concluídas (+450 XP · +450 🪙)" }
+    ], lessons)
   };
+  return st;
+}
+
+function cleanLegacySpamLogs(logs, lessonsMap) {
+  if (!Array.isArray(logs)) return [];
+  const lMap = lessonsMap || appState?.lessons || {};
+  const portDone = EDITAL_DATA.find(s => s.id === "PORT")?.lessons.some(l => lMap[`PORT__${l.row}`]?.estudado);
+  return logs.filter(l => {
+    const t = String(l?.text || "");
+    if (t.includes("Horas de hoje ajustadas (") || t.includes("+60 min registrados na meta de hoje") || t.includes("estudado = false")) {
+      return false;
+    }
+    if (!portDone && t.includes("Língua Portuguesa Aula") && t.includes("concluída")) {
+      return false;
+    }
+    return true;
+  });
+}
+
+/* ================= ECONOMIA ANTI-EXPLOIT (100% DETERMINÍSTICA & REVERSÍVEL) ================= */
+function recalculateEconomy() {
+  if (!appState) return;
+  let earnedGold = 0;
+  let earnedXp = 0;
+
+  // 1. Aulas concluídas (+150 🪙 / +150 XP cada) e Bônus 3ª Estrela TEC ≥75% (+100 🪙 / +80 XP)
+  Object.values(appState.lessons || {}).forEach(st => {
+    if (st.estudado) {
+      earnedGold += 150;
+      earnedXp += 150;
+    }
+    const h = Number(st.tecHits || 0), t = Number(st.tecTotal || 0);
+    if (t >= 10 && (h / t) >= 0.75) {
+      earnedGold += 100;
+      earnedXp += 80;
+    }
+  });
+
+  // 2. Horas estudadas em todos os dias: 30 🪙 e 40 XP por hora (0.5 🪙 por minuto — se tirar horas, tira as moedas!)
+  let totalMinutes = 0;
+  Object.values(appState.dailyMinutes || {}).forEach(m => {
+    totalMinutes += Math.max(0, Number(m || 0));
+  });
+  earnedGold += Math.round(totalMinutes * 0.5);
+  earnedXp += Math.round((totalMinutes / 60) * 40);
+
+  // 3. Sub-etapas diárias ativas (Aquecimento / Teoria = +20 🪙 / +25 XP)
+  Object.values(appState.stepChecks || {}).forEach(v => {
+    if (v) {
+      earnedGold += 20;
+      earnedXp += 25;
+    }
+  });
+
+  // 4. Baús de marco da trilha resgatados
+  Object.entries(appState.claimedChests || {}).forEach(([cid, val]) => {
+    if (!val) return;
+    const g = typeof val === "number" ? val : (cid.includes("master") ? 300 : cid.includes("end") ? 150 : cid.includes("mid") ? 75 : 100);
+    earnedGold += g;
+    earnedXp += g;
+  });
+
+  // 5. Domingos concluídos (+300 🪙 / +300 XP)
+  Object.values(appState.sundays || {}).forEach(s => {
+    if (s?.done) {
+      earnedGold += 300;
+      earnedXp += 300;
+    }
+  });
+
+  // 6. Flashcards revisados (box >= 1 dá +5 🪙 e +10 XP por nível até box 3)
+  (appState.flashcards || []).forEach(c => {
+    const b = Math.min(3, Math.max(0, Number(c.box || 0)));
+    if (b > 0) {
+      earnedGold += b * 5;
+      earnedXp += b * 10;
+    }
+  });
+
+  // 7. Estudos avulsos extras ativos (+50 🪙 / +50 XP por registro avulso com nota/questões)
+  (appState.extraStudies || []).forEach(ex => {
+    earnedGold += Number(ex.bonusGold || 0);
+    earnedXp += Number(ex.bonusXp || 0);
+  });
+
+  // Proteção anti-exploit na Roleta: se o usuário adicionou horas, girou o baú e depois removeu as horas,
+  // estorna automaticamente os prêmios da roleta comprados sem lastro!
+  let spent = Math.max(0, Number(appState.goldSpent || 0));
+  while (earnedGold < spent && Array.isArray(appState.inventory)) {
+    const wheelIdx = appState.inventory.findIndex(it => it.fromWheel);
+    if (wheelIdx !== -1) {
+      const removed = appState.inventory.splice(wheelIdx, 1)[0];
+      spent = Math.max(0, spent - 150);
+      if (removed?.logTag) removeTaggedLog(removed.logTag);
+      showToast("⚠️ Moedas estornadas: prêmio do baú devolvido por falta de saldo!");
+    } else {
+      break;
+    }
+  }
+  appState.goldSpent = spent;
+  appState.gold = Math.max(0, earnedGold - spent);
+  appState.xp = Math.max(0, earnedXp);
+}
+
+function nowStamp() {
+  return new Date().toLocaleTimeString("pt-BR", {hour:"2-digit",minute:"2-digit"}) + " · " + new Date().toLocaleDateString("pt-BR");
+}
+
+function setTaggedLog(tag, text, revertMeta) {
+  if (!Array.isArray(appState.activityLog)) appState.activityLog = [];
+  appState.activityLog = appState.activityLog.filter(l => l.tag !== tag);
+  if (text) {
+    appState.activityLog.unshift({
+      tag,
+      date: nowStamp(),
+      text,
+      revert: revertMeta || null
+    });
+    if (appState.activityLog.length > 120) appState.activityLog.pop();
+  }
+}
+
+function removeTaggedLog(tag) {
+  if (!Array.isArray(appState.activityLog)) return;
+  appState.activityLog = appState.activityLog.filter(l => l.tag !== tag);
+}
+
+function syncTodayHoursLog(dateKey) {
+  const mins = Math.max(0, Number(appState.dailyMinutes[dateKey] || 0));
+  const tag = `hours_${dateKey}`;
+  if (mins <= 0) {
+    removeTaggedLog(tag);
+  } else {
+    const hStr = `${Math.floor(mins/60)}h${String(mins%60).padStart(2,'0')}`;
+    const coins = Math.round(mins * 0.5);
+    setTaggedLog(tag, `⏱️ Horas registradas em ${dateKey.split('-').reverse().join('/')}: ${hStr} (+${coins} 🪙)`, { type: "zero_day_hours", dateKey });
+  }
+}
+
+function revertLogItem(idx) {
+  const item = appState.activityLog?.[idx];
+  if (!item) return;
+  pushUndoSnapshot();
+  const r = item.revert;
+  if (r?.type === "zero_day_hours") {
+    appState.dailyMinutes[r.dateKey] = 0;
+  } else if (r?.type === "lesson") {
+    const k = `${r.subjId}__${r.row}`;
+    if (appState.lessons[k]) {
+      appState.lessons[k].estudado = false;
+      appState.lessons[k].estudadoData = "";
+    }
+    const added = appState.lessonAddedMins?.[k];
+    if (added && added.mins > 0) {
+      appState.dailyMinutes[added.dateKey] = Math.max(0, Number(appState.dailyMinutes[added.dateKey] || 0) - added.mins);
+      delete appState.lessonAddedMins[k];
+      syncTodayHoursLog(added.dateKey);
+    }
+  } else if (r?.type === "step") {
+    appState.stepChecks[r.stepKey] = false;
+    const added = appState.stepAddedMins?.[r.stepKey];
+    if (added && added.mins > 0) {
+      appState.dailyMinutes[added.dateKey] = Math.max(0, Number(appState.dailyMinutes[added.dateKey] || 0) - added.mins);
+      delete appState.stepAddedMins[r.stepKey];
+      syncTodayHoursLog(added.dateKey);
+    }
+  } else if (r?.type === "chest") {
+    delete appState.claimedChests[r.chestId];
+  } else if (r?.type === "sunday") {
+    if (appState.sundays[r.sunId]) appState.sundays[r.sunId].done = false;
+  } else if (r?.type === "extra") {
+    const ex = (appState.extraStudies || []).find(x => x.id === r.extraId);
+    if (ex) {
+      if (ex.mins > 0 && ex.dateKey) {
+        appState.dailyMinutes[ex.dateKey] = Math.max(0, Number(appState.dailyMinutes[ex.dateKey] || 0) - ex.mins);
+        syncTodayHoursLog(ex.dateKey);
+      }
+      if (ex.row && ex.row !== "AVULSA") {
+        const lk = `${ex.subjId}__${ex.row}`;
+        if (appState.lessons[lk]) {
+          appState.lessons[lk].estudado = false;
+          appState.lessons[lk].estudadoData = "";
+        }
+      }
+      appState.extraStudies = appState.extraStudies.filter(x => x.id !== r.extraId);
+    }
+  }
+  appState.activityLog.splice(idx, 1);
+  persistState();
+  showToast("↩️ Registro apagado e moedas estornadas!");
 }
 
 function pushUndoSnapshot() {
@@ -3740,28 +3935,34 @@ function undoLastAction() {
   appState = JSON.parse(prev);
   const btn = document.getElementById("undoBtn");
   if (btn) btn.disabled = undoStack.length === 0;
-  persistState(null, true);
-  showToast("↩️ Última ação desfeita!");
+  persistState();
+  if (document.getElementById("hoursModal").classList.contains("show")) openHoursModal();
+  showToast("↩️ Última ação e moedas desfeitas!");
 }
 
-function persistState(logMsg) {
+function persistState(logMsg, logTag, revertMeta) {
+  recalculateEconomy();
   appState.updatedAt = new Date().toISOString();
   if (logMsg) {
-    appState.activityLog.unshift({
-      date: new Date().toLocaleTimeString("pt-BR", {hour:"2-digit",minute:"2-digit"}) + " · " + new Date().toLocaleDateString("pt-BR"),
-      text: logMsg
-    });
-    if (appState.activityLog.length > 120) appState.activityLog.pop();
+    if (logTag) {
+      setTaggedLog(logTag, logMsg, revertMeta);
+    } else {
+      appState.activityLog.unshift({
+        tag: `evt_${Date.now()}`,
+        date: nowStamp(),
+        text: logMsg,
+        revert: revertMeta || null
+      });
+      if (appState.activityLog.length > 120) appState.activityLog.pop();
+    }
   }
   localStorage.setItem("pcpe_game_os_v4", JSON.stringify(appState));
   scheduleCloudPush();
   renderAll();
 }
 
-function rewardPlayer(xpAdd, goldAdd, logText) {
-  appState.xp = Math.max(0, Number(appState.xp || 0) + xpAdd);
-  appState.gold = Math.max(0, Number(appState.gold || 0) + goldAdd);
-  persistState(logText);
+function rewardPlayer(_xpIgnore, _goldIgnore, logText, logTag, revertMeta) {
+  persistState(logText, logTag, revertMeta);
 }
 
 /* ================= STREAK / OFENSIVA ================= */
@@ -3875,11 +4076,14 @@ function closePdfModal() {
 
 /* ================= CONTROLE DE HORAS ================= */
 function openHoursModal() {
+  recalculateEconomy();
   const { targetHours } = getPhaseInfo();
   const k = new Date().toISOString().slice(0, 10);
   const mins = Number(appState.dailyMinutes[k] || 0);
   document.getElementById("hoursModalDone").textContent = `${Math.floor(mins/60)}h${String(mins%60).padStart(2,'0')}`;
   document.getElementById("hoursModalTarget").textContent = `${targetHours}h00`;
+  const gEl = document.getElementById("hoursModalGold");
+  if (gEl) gEl.textContent = appState.gold || 0;
   document.getElementById("hoursModal").classList.add("show");
 }
 
@@ -3887,12 +4091,15 @@ function adjustMinutes(delta) {
   pushUndoSnapshot();
   const k = new Date().toISOString().slice(0,10);
   const curr = Number(appState.dailyMinutes[k] || 0);
+  const prevGold = appState.gold || 0;
   const next = Math.max(0, curr + delta);
   appState.dailyMinutes[k] = next;
-  const sign = delta > 0 ? `+${delta}m` : `${delta}m`;
-  persistState(`⏱ Horas de hoje ajustadas (${sign}) → Total: ${Math.floor(next/60)}h${String(next%60).padStart(2,'0')}`);
+  syncTodayHoursLog(k);
+  persistState();
+  const diffGold = (appState.gold || 0) - prevGold;
+  const coinTxt = diffGold > 0 ? ` (+${diffGold} 🪙)` : diffGold < 0 ? ` (${diffGold} 🪙)` : "";
   openHoursModal();
-  showToast(`Horas: ${Math.floor(next/60)}h${String(next%60).padStart(2,'0')}`);
+  showToast(`Horas hoje: ${Math.floor(next/60)}h${String(next%60).padStart(2,'0')}${coinTxt}`);
 }
 
 function editExactHours() {
@@ -3902,19 +4109,32 @@ function editExactHours() {
   if (inp === null) return;
   const val = Math.max(0, parseInt(inp, 10) || 0);
   pushUndoSnapshot();
+  const prevGold = appState.gold || 0;
   appState.dailyMinutes[k] = val;
-  persistState(`✏️ Horas de hoje definidas para ${Math.floor(val/60)}h${String(val%60).padStart(2,'0')}`);
+  syncTodayHoursLog(k);
+  persistState();
+  const diffGold = (appState.gold || 0) - prevGold;
+  const coinTxt = diffGold > 0 ? ` (+${diffGold} 🪙)` : diffGold < 0 ? ` (${diffGold} 🪙)` : "";
   openHoursModal();
-  showToast("Horas atualizadas!");
+  showToast(`Horas atualizadas${coinTxt}!`);
 }
 
 function zeroTodayHours() {
   pushUndoSnapshot();
   const k = new Date().toISOString().slice(0,10);
+  const prevGold = appState.gold || 0;
   appState.dailyMinutes[k] = 0;
-  persistState("↺ Horas estudadas de hoje zeradas.");
+  // Também remove estudos avulsos registrados hoje ao zerar o dia
+  if (Array.isArray(appState.extraStudies)) {
+    const todayExtras = appState.extraStudies.filter(x => x.dateKey === k && x.row === "AVULSA");
+    todayExtras.forEach(x => removeTaggedLog(`extra_${x.id}`));
+    appState.extraStudies = appState.extraStudies.filter(x => !(x.dateKey === k && x.row === "AVULSA"));
+  }
+  syncTodayHoursLog(k);
+  persistState();
+  const diffGold = (appState.gold || 0) - prevGold;
   openHoursModal();
-  showToast("Horas de hoje zeradas!");
+  showToast(`↺ Horas de hoje zeradas!${diffGold < 0 ? ` (${diffGold} 🪙 estornadas)` : ""}`);
 }
 
 /* ================= ESTATÍSTICAS E FASE ================= */
@@ -4468,16 +4688,17 @@ function onTrailNodeClick(idx) {
   const node = currentTrailNodes[idx];
   if (!node) return;
 
-  // 1. Chest Milestone Claim
+  // 1. Chest Milestone Claim (ou Estorno se tocar novamente e quiser desfazer)
   if (node.kind === "chest") {
     if (node.done) {
       showToast("🎁 Este baú já foi resgatado! Vá na aba Baús para girar a Roleta!");
       return;
     }
     pushUndoSnapshot();
-    appState.claimedChests[node.id] = true;
-    rewardPlayer(node.rewardXp || 100, node.rewardGold || 100, `🎁 Resgatou ${node.caption} (+${node.rewardGold} 🪙)`);
-    showToast(`🎉 +${node.rewardGold} 🪙 Moedas resgatadas!`);
+    const gVal = node.rewardGold || 100;
+    appState.claimedChests[node.id] = gVal;
+    persistState(`🎁 Resgatou ${node.caption} (+${gVal} 🪙)`, `chest_${node.id}`, { type: "chest", chestId: node.id });
+    showToast(`🎉 +${gVal} 🪙 Moedas resgatadas!`);
     return;
   }
 
@@ -4532,13 +4753,24 @@ function completeWarmupStep(stepKey) {
   const was = !!appState.stepChecks[stepKey];
   appState.stepChecks[stepKey] = !was;
   document.getElementById("nodeSheetModal").classList.remove("show");
+  const tk = new Date().toISOString().slice(0, 10);
+  if (!appState.stepAddedMins) appState.stepAddedMins = {};
   if (!was) {
-    const tk = new Date().toISOString().slice(0, 10);
     appState.dailyMinutes[tk] = Number(appState.dailyMinutes[tk] || 0) + 30;
-    rewardPlayer(60, 50, "🃏 Aquecimento de Flashcards concluído (+30m · +50 🪙)");
+    appState.stepAddedMins[stepKey] = { dateKey: tk, mins: 30 };
+    syncTodayHoursLog(tk);
+    persistState("🃏 Aquecimento de Flashcards concluído (+30m · +35 🪙)", `step_${stepKey}`, { type: "step", stepKey });
     showToast("🎉 Etapa concluída! Próximo nó liberado!");
   } else {
+    const added = appState.stepAddedMins[stepKey];
+    if (added && added.mins > 0) {
+      appState.dailyMinutes[added.dateKey] = Math.max(0, Number(appState.dailyMinutes[added.dateKey] || 0) - added.mins);
+      delete appState.stepAddedMins[stepKey];
+      syncTodayHoursLog(added.dateKey);
+    }
+    removeTaggedLog(`step_${stepKey}`);
     persistState();
+    showToast("↩️ Etapa desmarcada e moedas estornadas.");
   }
 }
 
@@ -4615,16 +4847,28 @@ function completeNodeFromSheet(kind, subjId, row, stepKey, mins) {
   const lesson = subj.lessons.find(l => l.row === row);
   const k = `${subjId}__${row}`;
   const tk = new Date().toISOString().slice(0, 10);
+  if (!appState.stepAddedMins) appState.stepAddedMins = {};
+  if (!appState.lessonAddedMins) appState.lessonAddedMins = {};
 
   if (kind === "lesson_theory") {
     const was = !!appState.stepChecks[stepKey];
     appState.stepChecks[stepKey] = !was;
     if (!was) {
       appState.dailyMinutes[tk] = Number(appState.dailyMinutes[tk] || 0) + mins;
-      rewardPlayer(60, 50, `📘 Teoria vista: ${subj.name} — Aula ${lesson.aula} (+50 🪙)`);
+      appState.stepAddedMins[stepKey] = { dateKey: tk, mins };
+      syncTodayHoursLog(tk);
+      persistState(`📘 Teoria vista: ${subj.name} — Aula ${lesson.aula}`, `step_${stepKey}`, { type: "step", stepKey });
       showToast("🎉 Teoria concluída! Partiu Questões TEC!");
     } else {
+      const added = appState.stepAddedMins[stepKey];
+      if (added && added.mins > 0) {
+        appState.dailyMinutes[added.dateKey] = Math.max(0, Number(appState.dailyMinutes[added.dateKey] || 0) - added.mins);
+        delete appState.stepAddedMins[stepKey];
+        syncTodayHoursLog(added.dateKey);
+      }
+      removeTaggedLog(`step_${stepKey}`);
       persistState();
+      showToast("↩️ Teoria desmarcada e moedas estornadas.");
     }
     return;
   }
@@ -4634,13 +4878,22 @@ function completeNodeFromSheet(kind, subjId, row, stepKey, mins) {
     appState.lessons[k].estudado = true;
     appState.lessons[k].estudadoData = new Date().toLocaleDateString("pt-BR");
     appState.dailyMinutes[tk] = Number(appState.dailyMinutes[tk] || 0) + mins;
-    rewardPlayer(150, 150, `⚔️ Concluída: ${subj.name} — Aula ${lesson.aula} (+150 XP · +150 🪙)`);
+    appState.lessonAddedMins[k] = { dateKey: tk, mins };
+    syncTodayHoursLog(tk);
+    persistState(`⚔️ Concluída: ${subj.name} — Aula ${lesson.aula} (+150 🪙)`, `lesson_${k}`, { type: "lesson", subjId, row });
     showToast(`🎉 Aula ${lesson.aula} concluída! +150 🪙 Moedas!`);
   } else {
     appState.lessons[k].estudado = false;
     appState.lessons[k].estudadoData = "";
-    persistState(`↺ Aula ${lesson.aula} de ${subj.name} reaberta.`);
-    showToast("Aula reaberta na trilha.");
+    const added = appState.lessonAddedMins[k];
+    if (added && added.mins > 0) {
+      appState.dailyMinutes[added.dateKey] = Math.max(0, Number(appState.dailyMinutes[added.dateKey] || 0) - added.mins);
+      delete appState.lessonAddedMins[k];
+      syncTodayHoursLog(added.dateKey);
+    }
+    removeTaggedLog(`lesson_${k}`);
+    persistState();
+    showToast("↩️ Aula desmarcada e moedas estornadas!");
   }
 }
 
@@ -4942,9 +5195,13 @@ function renderLootAndAchievements() {
 let spinning = false;
 function spinRoyalChest() {
   if (spinning) return;
+  recalculateEconomy();
   if ((appState.gold || 0) < 150) { showToast("🪙 Precisa de 150 Moedas! Conclua uma aula na trilha (+150 🪙)!"); return; }
   pushUndoSnapshot();
-  spinning = true; appState.gold -= 150; renderHUD();
+  spinning = true;
+  appState.goldSpent = Number(appState.goldSpent || 0) + 150;
+  recalculateEconomy();
+  renderHUD();
   document.getElementById("spinBtn").disabled = true;
   let rnd = Math.random() * 100, cum = 0, winIdx = 0;
   for (let i = 0; i < LOOT_ITEMS.length; i++) { cum += LOOT_ITEMS[i].weight; if (rnd <= cum) { winIdx = i; break; } }
@@ -4956,10 +5213,10 @@ function spinRoyalChest() {
     else {
       if (el) el.classList.add("won");
       const prize = LOOT_ITEMS[winIdx];
-      if (prize.id === "badge") appState.xp += 500;
-      appState.inventory.unshift({ name: `${prize.icon} ${prize.name}` });
+      const dropTag = `drop_${Date.now()}`;
+      appState.inventory.unshift({ name: `${prize.icon} ${prize.name}`, fromWheel: true, logTag: dropTag });
       spinning = false; document.getElementById("spinBtn").disabled = false;
-      persistState(`🎁 Baú dropou: ${prize.icon} ${prize.name}!`);
+      persistState(`🎁 Baú dropou: ${prize.icon} ${prize.name}!`, dropTag);
       showToast(`🎉 DROPOU: ${prize.icon} ${prize.name}!`);
     }
   };
@@ -5184,10 +5441,13 @@ function renderNotifsPage() {
   </div>`);
 
   document.getElementById("smartAlertsBox").innerHTML = alerts.join("");
-  document.getElementById("liveFeedBox").innerHTML = (appState.activityLog || []).slice(0, 20).map(l => `
-    <div style="padding:9px 12px;background:#f8fafc;border:2px solid var(--border-light);border-radius:13px;font-size:0.8rem;">
-      <div style="font-size:0.68rem;color:var(--blue-dark);font-weight:900;">${l.date}</div>
-      <div style="font-weight:800;margin-top:2px;">${l.text}</div>
+  document.getElementById("liveFeedBox").innerHTML = (appState.activityLog || []).slice(0, 25).map((l, idx) => `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;background:#f8fafc;border:2px solid var(--border-light);border-radius:13px;font-size:0.8rem;">
+      <div>
+        <div style="font-size:0.68rem;color:var(--blue-dark);font-weight:900;">${l.date}</div>
+        <div style="font-weight:800;margin-top:2px;">${l.text}</div>
+      </div>
+      ${l.tag !== "init_const" ? `<button class="btn-3d btn-3d-red" style="padding:4px 8px;font-size:0.68rem;flex-shrink:0;" onclick="revertLogItem(${idx})" title="Apagar este registro e estornar moedas/horas">✕ Estornar</button>` : ""}
     </div>
   `).join("");
 }
@@ -5226,7 +5486,22 @@ function toggleLesson(subjId, row, field, val, aula) {
   const subj = EDITAL_DATA.find(s => s.id === subjId);
   if (field === "estudado") {
     appState.lessons[k].estudadoData = val ? new Date().toLocaleDateString("pt-BR") : "";
-    if (val && !was) { rewardPlayer(150, 150, `📜 ${subj.name} Aula ${aula} concluída (+150 🪙)`); showToast("+150 🪙!"); return; }
+    if (val && !was) {
+      persistState(`📜 ${subj.name} — Aula ${aula} concluída (+150 🪙)`, `lesson_${k}`, { type: "lesson", subjId, row });
+      showToast("+150 🪙!");
+      return;
+    } else if (!val && was) {
+      const added = appState.lessonAddedMins?.[k];
+      if (added && added.mins > 0) {
+        appState.dailyMinutes[added.dateKey] = Math.max(0, Number(appState.dailyMinutes[added.dateKey] || 0) - added.mins);
+        delete appState.lessonAddedMins[k];
+        syncTodayHoursLog(added.dateKey);
+      }
+      removeTaggedLog(`lesson_${k}`);
+      persistState();
+      showToast("↩️ Aula desmarcada (-150 🪙 estornadas)!");
+      return;
+    }
   }
   persistState();
 }
@@ -5236,17 +5511,27 @@ function saveTec(subjId, row, field, val) {
   const k = `${subjId}__${row}`;
   appState.lessons[k][field] = Number(val || 0);
   const h = appState.lessons[k].tecHits || 0, t = appState.lessons[k].tecTotal || 0;
-  if (field === "tecTotal" && t >= 10 && (h/t) >= 0.75) {
-    rewardPlayer(80, 100, `🎯 Bônus TEC (${h}/${t} ≥ 75%) em ${subjId} (+100 🪙)`);
-    showToast("⭐ 3ª Estrela desbloqueada (≥75% TEC): +100 🪙!");
-  } else persistState();
+  if (t >= 10 && (h/t) >= 0.75) {
+    persistState(`🎯 3ª Estrela TEC (${h}/${t} ≥ 75%) em ${subjId} (+100 🪙)`, `tec_${k}`);
+    if (field === "tecTotal") showToast("⭐ 3ª Estrela desbloqueada (≥75% TEC): +100 🪙!");
+  } else {
+    removeTaggedLog(`tec_${k}`);
+    persistState();
+  }
 }
 
 function toggleSunday(id, val) {
   pushUndoSnapshot();
   if (!appState.sundays[id]) appState.sundays[id] = {};
   appState.sundays[id].done = val;
-  if (val) rewardPlayer(300, 300, `🏆 Domingo ${id} concluído (+300 🪙)`); else persistState();
+  if (val) {
+    persistState(`🏆 Domingo ${id} concluído (+300 🪙)`, `sun_${id}`, { type: "sunday", sunId: id });
+    showToast("🏆 +300 🪙!");
+  } else {
+    removeTaggedLog(`sun_${id}`);
+    persistState();
+    showToast("↩️ Domingo desmarcado (-300 🪙 estornadas)");
+  }
 }
 function setSunScore(id, f, v) { if (!appState.sundays[id]) appState.sundays[id] = {}; appState.sundays[id][f] = v; persistState(); }
 function calcRed() {
@@ -5267,21 +5552,44 @@ function saveExtraQuest() {
   pushUndoSnapshot();
   const sId = document.getElementById("exSubj").value, s = EDITAL_DATA.find(x => x.id === sId);
   const row = document.getElementById("exLesson").value;
-  const h = Number(document.getElementById("exHits").value||0), t = Number(document.getElementById("exTot").value||0), m = Number(document.getElementById("exMins").value||0);
+  const h = Number(document.getElementById("exHits").value||0), t = Number(document.getElementById("exTot").value||0), m = Math.max(0, Number(document.getElementById("exMins").value||0));
   const note = document.getElementById("exNote").value.trim();
+  const tk = new Date().toISOString().slice(0,10);
+  const prevGold = appState.gold || 0;
+  const exId = `ex_${Date.now()}`;
+
   let msg = `⚡ [Fora da Ordem] ${s.name}`;
+  let bonusGold = 0, bonusXp = 0;
+
   if (row !== "AVULSA") {
     const l = s.lessons.find(x => String(x.row)===String(row));
     appState.lessons[`${sId}__${l.row}`].estudado = true;
     appState.lessons[`${sId}__${l.row}`].estudadoData = new Date().toLocaleDateString("pt-BR");
     if (t > 0) { appState.lessons[`${sId}__${l.row}`].tecHits = h; appState.lessons[`${sId}__${l.row}`].tecTotal = t; }
     msg += ` — Aula ${l.aula}`;
+  } else {
+    // No estudo avulso sem aula específica, as moedas vêm proporcionalmente dos minutos (+30 🪙/h) e +25 🪙 se fez bateria TEC ≥10q
+    if (t >= 10) { bonusGold = 25; bonusXp = 30; }
+    if (m === 0 && t === 0 && !note) {
+      showToast("Informe os minutos ou questões estudadas!");
+      return;
+    }
   }
-  if (m > 0) { const tk = new Date().toISOString().slice(0,10); appState.dailyMinutes[tk] = Number(appState.dailyMinutes[tk]||0) + m; msg += ` (+${m}m)`; }
+
+  if (m > 0) {
+    appState.dailyMinutes[tk] = Number(appState.dailyMinutes[tk]||0) + m;
+    msg += ` (+${m}m)`;
+  }
   if (note) msg += ` · "${note}"`;
+
+  if (!Array.isArray(appState.extraStudies)) appState.extraStudies = [];
+  appState.extraStudies.push({ id: exId, subjId: sId, row, mins: m, dateKey: tk, bonusGold, bonusXp });
+
   document.getElementById("extraModal").classList.remove("show");
-  rewardPlayer(150, 150, msg);
-  showToast("Salvo! (+150 🪙)");
+  recalculateEconomy();
+  const gained = Math.max(0, (appState.gold || 0) - prevGold);
+  persistState(`${msg} (+${gained} 🪙)`, `extra_${exId}`, { type: "extra", extraId: exId });
+  showToast(`Salvo! (+${gained} 🪙)`);
 }
 
 function importFromExcel(ev) {
@@ -5369,11 +5677,22 @@ async function syncFromCloudOnBoot(forceToast) {
         const cTime = new Date(parsed.ultimaAtualizacao || 0).getTime();
         const lTime = new Date(appState.updatedAt || 0).getTime();
         if (cTime > lTime) {
-          appState = { ...appState, ...parsed.rawState, claimedChests: parsed.rawState.claimedChests || {} };
+          appState = {
+            ...appState,
+            ...parsed.rawState,
+            claimedChests: parsed.rawState.claimedChests || {},
+            goldSpent: Number(parsed.rawState.goldSpent || 0),
+            extraStudies: Array.isArray(parsed.rawState.extraStudies) ? parsed.rawState.extraStudies : [],
+            activityLog: cleanLegacySpamLogs(parsed.rawState.activityLog || [], parsed.rawState.lessons)
+          };
           if (!appState.flashcards || appState.flashcards.length === 0) appState.flashcards = JSON.parse(JSON.stringify(FLASHCARDS_BASE));
+          recalculateEconomy();
           localStorage.setItem("pcpe_game_os_v4", JSON.stringify(appState));
           renderAll();
-        } else { await pushToCloudNow(); }
+        } else {
+          recalculateEconomy();
+          await pushToCloudNow();
+        }
       } else { await pushToCloudNow(); }
     }
     updateCloudIndicator("✅ Nuvem + Cofre de 178 PDFs Conectados!", true);
@@ -5428,8 +5747,9 @@ function toggleTimer() {
         pushUndoSnapshot();
         const minsDone = Math.round(pTotal/60), tk = new Date().toISOString().slice(0,10);
         appState.dailyMinutes[tk] = Number(appState.dailyMinutes[tk]||0) + minsDone;
-        rewardPlayer(50, 35, `🍅 Sprint ${minsDone}m concluído (+50 XP · +35 🪙)`);
-        alert("🍅 Sprint concluído! Horas somadas na sua meta de hoje!");
+        syncTodayHoursLog(tk);
+        persistState();
+        alert("🍅 Sprint concluído! Horas e moedas somadas na sua meta de hoje!");
       }
     }, 1000);
   }
@@ -5460,6 +5780,7 @@ function renderAll() {
 }
 
 initStaticIcons();
+recalculateEconomy();
 document.getElementById("phaseOverrideSelect").value = appState.phaseOverride || "AUTO";
 calcRed();
 updatePomoUI();
