@@ -1,11 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#12151c"/>
-  <defs>
-    <linearGradient id="g" x1="96" y1="56" x2="416" y2="456" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#fbbf24"/>
-      <stop offset="1" stop-color="#d97706"/>
-    </linearGradient>
-  </defs>
-  <path d="M256 56L96 116v122c0 101 68.2 195.2 160 218.2 91.8-23 160-117.2 160-218.2V116L256 56z" fill="url(#g)"/>
-  <path d="M256 140l36 72 80 12-58 56 14 80-72-38-72 38 14-80-58-56 80-12 36-72z" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="28" fill="#49c018"/>
+  <rect y="114" width="128" height="14" rx="6" fill="#389e0d"/>
+  <path d="M64 18L104 34V64C104 90 86.5 108.5 64 115C41.5 108.5 24 90 24 64V34L64 18Z" fill="#FFD43B" stroke="#FFFFFF" stroke-width="5"/>
+  <path d="M64 30L92 41V63C92 82 79.8 96 64 101.5C48.2 96 36 82 36 63V41L64 30Z" fill="#1E293B"/>
+  <polygon points="64,43 70,56 84,57.8 73.5,67.5 76.3,81.5 64,74.5 51.7,81.5 54.5,67.5 44,57.8 58,56" fill="#FFD43B"/>
 </svg>

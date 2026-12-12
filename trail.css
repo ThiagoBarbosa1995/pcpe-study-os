@@ -1,0 +1,884 @@
+/* ==========================================================================
+   PC-PE STUDY OS v5.0 — GAMIFIED WINDING PATH & TACTILE 3D DESIGN SYSTEM
+   ========================================================================== */
+:root {
+  --green-main: #58cc02;
+  --green-dark: #46a302;
+  --green-header: #49c018;
+  --green-header-dark: #389e0d;
+  --green-soft: #eaf8e3;
+
+  --gold-main: #ffc800;
+  --gold-dark: #d99b00;
+  --gold-soft: #fff9db;
+
+  --blue-main: #1cb0f6;
+  --blue-dark: #1899d6;
+  --blue-soft: #ddf4ff;
+
+  --purple-main: #ce82ff;
+  --purple-dark: #a55eea;
+  --purple-soft: #f5ebff;
+
+  --orange-main: #ff9600;
+  --orange-dark: #d97706;
+
+  --red-main: #ff4b4b;
+  --red-dark: #d92b2b;
+
+  --locked-bg: #e5e7eb;
+  --locked-shadow: #cbd5e1;
+  --locked-text: #94a3b8;
+
+  --bg-app: #f5f7fa;
+  --bg-surface: #ffffff;
+  --border-light: #e2e8f0;
+  --border-shadow: #cbd5e1;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  font-family: 'Nunito', 'Segoe UI', Inter, system-ui, -apple-system, sans-serif;
+}
+
+html, body {
+  background: var(--bg-app);
+  color: var(--text-main);
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+/* ==================== 1. FIXED VIBRANT GREEN TOP BAR ==================== */
+.topbar-green {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: var(--green-header);
+  border-bottom: 4px solid var(--green-header-dark);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(24, 92, 5, 0.14);
+}
+
+.topbar-inner {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 10px 14px 8px;
+}
+
+.topbar-row-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.trail-picker-btn {
+  background: rgba(0, 0, 0, 0.16);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+  color: #fff;
+  border-radius: 14px;
+  padding: 5px 11px 5px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 900;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+  max-width: 44%;
+}
+.trail-picker-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+}
+.trail-picker-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-counters {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.stat-chip {
+  background: rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 13px;
+  padding: 4px 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 900;
+  font-size: 0.86rem;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.15s;
+}
+.stat-chip:hover {
+  background: rgba(0, 0, 0, 0.23);
+}
+.stat-chip:active {
+  transform: translateY(2px);
+}
+
+/* Module / Unit Banner right inside/below Top Bar */
+.module-banner {
+  margin-top: 9px;
+  background: rgba(0, 0, 0, 0.14);
+  border: 2px solid rgba(255, 255, 255, 0.24);
+  border-radius: 16px;
+  padding: 10px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.module-kicker {
+  font-size: 0.69rem;
+  font-weight: 900;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #d9f99d;
+}
+.module-title {
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1.2;
+  color: #ffffff;
+  margin-top: 2px;
+}
+.module-progress-mini {
+  margin-top: 6px;
+  height: 8px;
+  width: 100%;
+  max-width: 240px;
+  background: rgba(0, 0, 0, 0.22);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.module-progress-fill {
+  height: 100%;
+  background: #fde047;
+  border-radius: 99px;
+  transition: width 0.35s ease;
+}
+
+.module-action-btn {
+  background: #ffffff;
+  color: var(--green-dark);
+  border: none;
+  border-radius: 13px;
+  box-shadow: 0 4px 0 #cbd5e1;
+  padding: 8px 12px;
+  font-weight: 900;
+  font-size: 0.78rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.module-action-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #cbd5e1;
+}
+
+/* ==================== 2. APP CONTAINER & PAGES ==================== */
+.app-main {
+  padding-top: 146px;
+  padding-bottom: 98px;
+  min-height: 100vh;
+}
+
+.view-page {
+  display: none;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 14px 16px 24px;
+}
+.view-page.active {
+  display: block;
+}
+
+/* ==================== 3. WINDING PATH TRAIL (3D NODES) ==================== */
+.trail-column {
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+  padding: 18px 0 36px;
+}
+
+.day-QuickSwitch {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.dow-pill {
+  background: var(--bg-surface);
+  border: 2px solid var(--border-light);
+  box-shadow: 0 3px 0 var(--border-shadow);
+  color: var(--text-muted);
+  font-weight: 900;
+  font-size: 0.76rem;
+  padding: 5px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.1s;
+}
+.dow-pill.active {
+  background: var(--green-soft);
+  border-color: var(--green-main);
+  box-shadow: 0 3px 0 var(--green-dark);
+  color: var(--green-dark);
+}
+.dow-pill:active {
+  transform: translateY(2px);
+}
+
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 18px;
+  color: var(--text-muted);
+  font-weight: 900;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.section-divider::before,
+.section-divider::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: var(--border-light);
+  border-radius: 2px;
+}
+
+.trail-nodes-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  position: relative;
+}
+
+.trail-row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Side decorative tactical props */
+.trail-prop {
+  position: absolute;
+  top: 6px;
+  pointer-events: none;
+  opacity: 0.94;
+  animation: gentleFloat 4s ease-in-out infinite;
+}
+.trail-prop.left {
+  left: 10px;
+}
+.trail-prop.right {
+  right: 10px;
+}
+
+/* Floating "START" Tooltip Bubble */
+.start-tooltip {
+  position: relative;
+  margin-bottom: 10px;
+  background: #ffffff;
+  color: var(--green-main);
+  border: 2.5px solid var(--border-light);
+  box-shadow: 0 4px 0 var(--border-shadow);
+  padding: 6px 16px;
+  border-radius: 14px;
+  font-weight: 900;
+  font-size: 0.92rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  animation: startBounce 1.5s ease-in-out infinite;
+  z-index: 5;
+  cursor: pointer;
+}
+.start-tooltip::after {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 13px;
+  height: 13px;
+  background: #ffffff;
+  border-right: 2.5px solid var(--border-light);
+  border-bottom: 2.5px solid var(--border-light);
+}
+
+@keyframes startBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* Outer Progress Ring Wrapper for ACTIVE Node */
+.node-ring-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.node-ring-wrap.is-active {
+  width: 106px;
+  height: 106px;
+}
+.progress-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 106px;
+  height: 106px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+/* 3D Tactile Circular Buttons */
+.trail-node-btn {
+  width: 74px;
+  height: 70px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.1s cubic-bezier(0.3, 0.7, 0.4, 1), box-shadow 0.1s;
+  user-select: none;
+}
+
+/* Subtle top specular highlight */
+.trail-node-btn::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 15px;
+  right: 15px;
+  height: 13px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+}
+
+/* Completed Node (Gold / Green) */
+.trail-node-btn.state-done {
+  background: linear-gradient(180deg, #ffd43b 0%, #ffc800 100%);
+  box-shadow: 0 8px 0 var(--gold-dark), 0 12px 20px rgba(217, 155, 0, 0.22);
+}
+.trail-node-btn.state-done.green-done {
+  background: linear-gradient(180deg, #65d80b 0%, #58cc02 100%);
+  box-shadow: 0 8px 0 var(--green-dark), 0 12px 20px rgba(70, 163, 2, 0.22);
+}
+.trail-node-btn.state-done:active {
+  transform: translateY(6px);
+  box-shadow: 0 2px 0 var(--gold-dark);
+}
+.trail-node-btn.state-done.green-done:active {
+  transform: translateY(6px);
+  box-shadow: 0 2px 0 var(--green-dark);
+}
+
+/* Active ("START") Node — Larger Vibrant Green */
+.trail-node-btn.state-active {
+  width: 82px;
+  height: 78px;
+  background: linear-gradient(180deg, #65df0c 0%, #58cc02 100%);
+  box-shadow: 0 8px 0 var(--green-dark), 0 12px 24px rgba(88, 204, 2, 0.34);
+}
+.trail-node-btn.state-active:active {
+  transform: translateY(6px);
+  box-shadow: 0 2px 0 var(--green-dark);
+}
+
+/* Locked Node — Grayed Out, No Action */
+.trail-node-btn.state-locked {
+  background: var(--locked-bg);
+  box-shadow: 0 7px 0 var(--locked-shadow);
+  cursor: not-allowed;
+}
+.trail-node-btn.state-locked::before {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+/* Reward / Chest Milestone Node */
+.trail-node-btn.state-chest {
+  width: 78px;
+  height: 74px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #fff3bf 0%, #ffe066 100%);
+  border: 2.5px solid #f59f00;
+  box-shadow: 0 7px 0 #d97706;
+}
+.trail-node-btn.state-chest:active {
+  transform: translateY(5px);
+  box-shadow: 0 2px 0 #d97706;
+}
+.trail-node-btn.state-chest.locked-chest {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  box-shadow: 0 7px 0 #cbd5e1;
+  filter: grayscale(0.85);
+  opacity: 0.8;
+  cursor: not-allowed;
+}
+
+/* Stars Row & Compact Caption Below Nodes */
+.node-stars-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin-top: 11px;
+}
+.node-caption {
+  margin-top: 4px;
+  font-size: 0.77rem;
+  font-weight: 800;
+  color: var(--text-main);
+  text-align: center;
+  max-width: 190px;
+  line-height: 1.22;
+}
+.node-caption.muted {
+  color: var(--locked-text);
+}
+.node-subtag {
+  font-size: 0.67rem;
+  font-weight: 900;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+/* ==================== 4. TACTILE 3D CARDS & BUTTONS ==================== */
+.card-3d {
+  background: var(--bg-surface);
+  border: 2px solid var(--border-light);
+  box-shadow: 0 4px 0 var(--border-shadow);
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.btn-3d {
+  border: none;
+  border-radius: 14px;
+  padding: 10px 15px;
+  font-weight: 900;
+  font-size: 0.84rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-decoration: none;
+  transition: transform 0.1s, box-shadow 0.1s, filter 0.15s;
+}
+.btn-3d:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none !important;
+}
+.btn-3d:active {
+  transform: translateY(3px);
+}
+
+.btn-3d-green {
+  background: var(--green-main);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--green-dark);
+}
+.btn-3d-green:active { box-shadow: 0 1px 0 var(--green-dark); }
+
+.btn-3d-blue {
+  background: var(--blue-main);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--blue-dark);
+}
+.btn-3d-blue:active { box-shadow: 0 1px 0 var(--blue-dark); }
+
+.btn-3d-gold {
+  background: var(--gold-main);
+  color: #422006;
+  box-shadow: 0 4px 0 var(--gold-dark);
+}
+.btn-3d-gold:active { box-shadow: 0 1px 0 var(--gold-dark); }
+
+.btn-3d-purple {
+  background: var(--purple-main);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--purple-dark);
+}
+.btn-3d-purple:active { box-shadow: 0 1px 0 var(--purple-dark); }
+
+.btn-3d-red {
+  background: #fee2e2;
+  color: var(--red-dark);
+  border: 2px solid #fca5a5;
+  box-shadow: 0 4px 0 #f87171;
+}
+.btn-3d-red:active { box-shadow: 0 1px 0 #f87171; }
+
+.btn-3d-white {
+  background: #ffffff;
+  color: var(--text-main);
+  border: 2px solid var(--border-light);
+  box-shadow: 0 4px 0 var(--border-shadow);
+}
+.btn-3d-white:active { box-shadow: 0 1px 0 var(--border-shadow); }
+
+.input-3d {
+  background: #f8fafc;
+  border: 2px solid var(--border-light);
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--text-main);
+  width: 100%;
+}
+.input-3d:focus {
+  outline: none;
+  border-color: var(--blue-main);
+  background: #ffffff;
+}
+.inp-mini-3d {
+  width: 60px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 2px solid var(--border-light);
+  font-weight: 900;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-main);
+}
+
+/* ==================== 5. FIXED BOTTOM NAVIGATION BAR ==================== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 76px;
+  background: #ffffff;
+  border-top: 2.5px solid var(--border-light);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px env(safe-area-inset-bottom, 0px);
+}
+
+.bottom-nav-inner {
+  width: 100%;
+  max-width: 620px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.bnav-btn {
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 15px;
+  padding: 6px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  position: relative;
+  transition: 0.12s;
+  color: var(--text-muted);
+}
+.bnav-btn:hover {
+  background: #f8fafc;
+}
+.bnav-btn.active {
+  background: var(--green-soft);
+  border-color: var(--green-main);
+  box-shadow: 0 3px 0 var(--green-dark);
+  color: var(--green-dark);
+}
+.bnav-btn:active {
+  transform: translateY(2px);
+}
+.bnav-label {
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+}
+.bnav-badge {
+  position: absolute;
+  top: 2px;
+  right: 14%;
+  background: var(--red-main);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 900;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 99px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+}
+
+/* ==================== 6. MODALS & BOTTOM SHEETS ==================== */
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(3px);
+  z-index: 200;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+.modal-bg.show {
+  display: flex;
+}
+@media (min-width: 640px) {
+  .modal-bg {
+    align-items: center;
+  }
+}
+
+.sheet-box {
+  background: #ffffff;
+  border: 2.5px solid var(--border-light);
+  box-shadow: 0 10px 35px rgba(15, 23, 42, 0.25);
+  border-radius: 24px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 20px;
+  animation: sheetUp 0.18s ease-out;
+}
+.sheet-box.pdf-large {
+  max-width: 1060px;
+  height: 90vh;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+}
+
+@keyframes sheetUp {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* Trail Picker Grid inside Modal */
+.trail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.trail-choice-card {
+  background: #ffffff;
+  border: 2px solid var(--border-light);
+  box-shadow: 0 4px 0 var(--border-shadow);
+  border-radius: 16px;
+  padding: 11px;
+  cursor: pointer;
+  text-align: left;
+  transition: 0.1s;
+}
+.trail-choice-card.selected {
+  background: var(--green-soft);
+  border-color: var(--green-main);
+  box-shadow: 0 4px 0 var(--green-dark);
+}
+.trail-choice-card:active {
+  transform: translateY(3px);
+}
+
+/* Flashcards 3D Flip Box (Light/Tactile Theme) */
+.fc-card-3d {
+  min-height: 230px;
+  background: #ffffff;
+  border: 3px solid var(--border-light);
+  box-shadow: 0 7px 0 var(--border-shadow);
+  border-radius: 22px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.15s;
+}
+.fc-card-3d.flipped {
+  background: #f0fdf4;
+  border-color: var(--green-main);
+  box-shadow: 0 7px 0 var(--green-dark);
+}
+.fc-card-3d:active {
+  transform: translateY(3px);
+}
+
+/* Loot Wheel */
+.wheel-arena {
+  position: relative;
+  width: 320px;
+  height: 320px;
+  margin: 14px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wheel-node {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  background: #ffffff;
+  border: 2.5px solid var(--border-light);
+  box-shadow: 0 5px 0 var(--border-shadow);
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4px;
+  transition: 0.12s;
+}
+.wheel-node.highlight {
+  border-color: var(--blue-main);
+  background: var(--blue-soft);
+  transform: scale(1.08);
+}
+.wheel-node.won {
+  border-color: var(--gold-main);
+  background: var(--gold-soft);
+  box-shadow: 0 6px 0 var(--gold-dark);
+}
+
+/* Diagnostics & Tips */
+.tip-banner {
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.4;
+  margin: 10px 0;
+}
+.tip-warn {
+  background: #fffbeb;
+  border: 2px solid #fde68a;
+  color: #92400e;
+}
+.tip-good {
+  background: #f0fdf4;
+  border: 2px solid #bbf7d0;
+  color: #166534;
+}
+
+/* Tables & Accordions */
+.subj-acc {
+  background: #fff;
+  border: 2px solid var(--border-light);
+  box-shadow: 0 3px 0 var(--border-shadow);
+  border-radius: 16px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.subj-acc-head {
+  padding: 13px 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 900;
+}
+.subj-acc-body {
+  display: none;
+  border-top: 2px solid var(--border-light);
+  overflow-x: auto;
+}
+.subj-acc.open .subj-acc-body {
+  display: block;
+}
+
+.std-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+.std-table th, .std-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border-light);
+  text-align: left;
+}
+.std-table th {
+  background: #f8fafc;
+  color: var(--text-muted);
+  font-weight: 900;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+}
+.done-row {
+  background: #f0fdf4;
+}
+
+/* Toast Notification */
+.toast {
+  position: fixed;
+  top: 86px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1e293b;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 14px;
+  font-weight: 900;
+  font-size: 0.84rem;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  z-index: 300;
+  display: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .trail-picker-btn { max-width: 40%; font-size: 0.78rem; padding: 5px 8px; }
+  .stat-chip { padding: 4px 7px; font-size: 0.8rem; }
+  .module-title { font-size: 0.92rem; }
+  .trail-prop { transform: scale(0.82); }
+  .trail-prop.left { left: 0px; }
+  .trail-prop.right { right: 0px; }
+  .bnav-label { font-size: 0.6rem; }
+}
