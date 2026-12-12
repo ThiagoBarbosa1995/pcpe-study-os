@@ -1,0 +1,10 @@
+#separator:tab
+#html:true
+#deck column:1
+#tags column:4
+PCPE::Lingua_Portuguesa	<b>[Cebraspe - Aula 09]</b> Quais as <b>duas condições simultâneas</b> exigidas pelo Cebraspe na reescrita de frases?	1) <b>Correção gramatical</b>; E<br>2) <b>Preservação do sentido original</b> do texto.	Port_Aula09
+PCPE::Lingua_Portuguesa	<b>[Cebraspe - Aula 09]</b> Conectivos <b>Concessivos</b> intercambiáveis que mais caem:	<b>Embora, ainda que, mesmo que, posto que, conquanto, se bem que, apesar de, a despeito de, não obstante.</b><br><i>("Posto que" = EMBORA, concessivo!)</i>	Port_Aula09
+PCPE::Lingua_Portuguesa	<b>[Cebraspe - Aula 09]</b> Diferencie <b>"na medida em que"</b> de <b>"à medida que"</b>.	• <b>Na medida em que</b> = <b>CAUSA</b> (= visto que, uma vez que, porque).<br>• <b>À medida que</b> = <b>PROPORÇÃO</b> (= à proporção que).<br><i>("À medida em que" NÃO existe na norma culta!)</i>	Port_Aula09
+PCPE::Lingua_Portuguesa	<b>[Cebraspe - Aula 09]</b> Conectivo <b>"porquanto"</b> tem qual valor semântico?	Valor <b>CAUSAL / EXPLICATIVO</b> (= porque, visto que, já que). Muito cobrado em substituição no Cebraspe!	Port_Aula09
+PCPE::Lingua_Portuguesa	<b>[Cebraspe - Aula 09]</b> Conjunções adversativas (<i>porém, contudo, todavia, entretanto, no entanto</i>) deslocadas para depois do verbo exigem qual pontuação?	Exigem <b>isolamento entre vírgulas</b>! (Ex.: <i>O policial agiu; o suspeito, <b>contudo</b>, fugiu.</i>). A conjunção <b>"mas"</b> NUNCA pode ser deslocada para o meio da oração.	Port_Aula09
+PCPE::Lingua_Portuguesa	<b>[Cebraspe - Aula 09]</b> Uso coesivo de <b>esse/essa/isso</b> vs. <b>este/esta/isto</b>:	• <b>Esse/essa/isso:</b> retoma ideia <b>já mencionada</b> (anáfora).<br>• <b>Este/esta/isto:</b> anuncia o que <b>vai ser dito</b> (catáfora) OU retoma o termo <b>mais próximo</b> entre dois citados.	Port_Aula09

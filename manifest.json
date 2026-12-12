@@ -1,0 +1,16 @@
+{
+  "name": "PC-PE 2027 Study OS",
+  "short_name": "PC-PE OS",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0e1015",
+  "theme_color": "#12151c",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

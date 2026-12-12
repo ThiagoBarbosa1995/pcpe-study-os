@@ -1,0 +1,9 @@
+#separator:tab
+#html:true
+#deck column:1
+#tags column:4
+PCPE::Legislacao_Estadual	<b>[Cebraspe - CE/PE]</b> Quais são os <b>4 órgãos permanentes</b> do Sistema de Segurança Pública de Pernambuco (art. 101 da CE/PE)?	1) <b>Polícia Civil</b>;<br>2) <b>Polícia Militar</b>;<br>3) <b>Corpo de Bombeiros Militar</b>;<br>4) <b>Polícia Penal</b> (vinculada ao órgão administrador do sistema penal).	LegEst_Aula00
+PCPE::Legislacao_Estadual	<b>[Cebraspe - CE/PE]</b> Quem fixa a <b>Política de Defesa Social</b> em Pernambuco e por quem é assessorado (art. 101)?	O <b>Governador do Estado</b>, assessorado pelo <b>Conselho de Defesa Social</b>.	LegEst_Aula00
+PCPE::Legislacao_Estadual	<b>[Cebraspe - CE/PE]</b> Quem dirige a <b>Polícia Civil de Pernambuco</b> e quais são suas competências privativas (art. 103)?	Dirigida por <b>Delegado de Polícia</b> (ocupante do último nível da carreira, bacharel em Direito).<br>Competência privativa (ressalvada a União): <b>polícia judiciária</b>, apuração de infrações penais (<b>exceto as militares</b>) e repressão da criminalidade.	LegEst_Aula00
+PCPE::Legislacao_Estadual	<b>[Cebraspe - CE/PE]</b> Os municípios pernambucanos são obrigados a criar Guardas Municipais (art. 105-A)?	<b>NÃO!</b> É facultativo ("os municípios <b>poderão</b> constituir guardas municipais" destinadas à prevenção, proteção e preservação de seus bens, serviços e instalações).	LegEst_Aula00
+PCPE::Legislacao_Estadual	<b>[Cebraspe - CE/PE]</b> O que compreende a <b>Segurança Viária</b> no art. 105-B da CE/PE (tripé E-E-F)?	<b>Educação, Engenharia e Fiscalização</b> de trânsito, além de outras atividades previstas em lei que assegurem ao cidadão o direito à mobilidade urbana eficiente.	LegEst_Aula00

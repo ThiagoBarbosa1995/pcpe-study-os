@@ -1,0 +1,9 @@
+#separator:tab
+#html:true
+#deck column:1
+#tags column:4
+PCPE::Direito_Penal	<b>[Cebraspe - Aula 05]</b> Com a Lei nº 14.994/2024, como ficou o <b>Feminicídio</b> no Código Penal?	Virou <b>tipo penal autônomo no art. 121-A do CP</b> (não é mais §2º, VI do art. 121!), com pena de <b>reclusão de 20 a 40 anos</b>. Continua sendo crime hediondo.	Penal_Aula05
+PCPE::Direito_Penal	<b>[Cebraspe - Aula 05]</b> O <b>Homicídio Híbrido (Privilegiado-Qualificado)</b> é admitido? É crime hediondo?	<b>SIM</b>, desde que a qualificadora seja de natureza <b>OBJETIVA</b> (meios/modos de execução).<br><b>NÃO é crime hediondo</b> (prevalece a menor gravidade do privilégio).	Penal_Aula05
+PCPE::Direito_Penal	<b>[Cebraspe - Aula 05]</b> No art. 122 (Induzimento, instigação ou auxílio a suicídio ou a automutilação), quando o crime se consuma?	Consuma-se com a mera conduta de induzir/instigar/auxiliar (crime formal após a Lei 13.964/19). Lesão grave ou morte são <b>qualificadoras</b>. Se a vítima for <b>menor de 14 anos</b> ou sem discernimento e morrer → responde por <b>Homicídio (art. 121)</b>!	Penal_Aula05
+PCPE::Direito_Penal	<b>[Cebraspe - Aula 05]</b> Diferencie <b>Lesão Grave (§1º: 1–5 anos)</b> de <b>Gravíssima (§2º: 2–8 anos — PEIDA)</b>.	• <b>Grave:</b> Incapacidade ocupações habituais <b>&gt; 30 dias</b>; Perigo de vida; Debilidade permanente; Aceleração de parto.<br>• <b>Gravíssima (PEIDA):</b> <b>P</b>erda/inutilização de membro/sentido/função; <b>E</b>nfermidade incurável; <b>I</b>ncapacidade permanente p/ trabalho; <b>D</b>eformidade permanente; <b>A</b>borto.	Penal_Aula05
+PCPE::Direito_Penal	<b>[Cebraspe - Aula 05]</b> Qual a ação penal na <b>Lesão Corporal Leve</b> contra mulher em contexto de violência doméstica e familiar?	Ação penal pública <b>INCONDICIONADA</b> (Súmula 542/STJ — independe de representação da vítima e não se aplica a Lei 9.099/95).	Penal_Aula05
